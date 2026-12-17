@@ -1,16 +1,20 @@
 # Sidereal and Solar Days
 
+**[Open the interactive model](https://minzi4.github.io/sidereal-solar-day/)**
+
 Created by [MINZI4](https://github.com/MINZI4)
 
-This is a self-contained offline Earth–Sun motion model. The same spin/orbit geometry compares a sidereal day with a mean solar day. It includes a 3D view, north-pole angle detail, surface-sky view, timeline, paired clocks, and keyboard-accessible controls. Use the language button to switch between Chinese and English; the first visit follows the browser language and the choice is remembered locally.
+This model compares a sidereal day with a solar day. It shows why Earth has to turn about one degree past a full rotation before the Sun crosses the local meridian again.
 
 ## Use
 
-Open `index.html` directly in a browser. All scripts and data are in this folder; no build tool or network connection is required.
+For offline use, choose **Code → Download ZIP** on GitHub, extract the whole archive, then double-click `index.html` in the extracted folder.
 
-Drag the main view to rotate, right-click or hold Shift to pan, and scroll to zoom. With the canvas focused, use the arrow keys, `+`/`-`, and Space to rotate, zoom, and play. Drag the surface view to look around. The page respects `prefers-reduced-motion`.
+Drag to rotate the main view and scroll to zoom. Click the canvas, then press Space to play.
 
-Choose two times and mark them with A and B, then select Loop. The gold segment uses an expanded time scale. The sky view faces south by default, with negative hour angles east and positive west. The clocks count 24 hours per cycle from the starting noon.
+Right-drag or hold Shift and drag to pan. Use the arrow keys to rotate and `+` or `-` to zoom. Drag the surface view to look around. The page respects your reduced-motion setting.
+
+Mark the start and end on the timeline with A and B, then select Loop. The gold segment stretches out the final part so you can see it more clearly. The sky view faces south by default; hour angles are negative to the east and positive to the west. Both clocks start at noon and count 24 hours per cycle.
 
 ## Scientific notes
 
