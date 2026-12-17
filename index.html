@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>恒星日与太阳日 · Sidereal and Solar Days</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="textures.js"></script>
+  <script defer src="spheres.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="milkyway.js"></script>
+  <script defer src="stars.js"></script>
+  <script defer src="landscape.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="i18n.js"></script>
+  <script defer src="model.js"></script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><canvas id="cover" width="900" height="540"></canvas></div>
+<header>
+  <a href="#lab" class="brand"><span><svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><ellipse cx="16" cy="16" rx="16" ry="5" transform="rotate(-32 16 16)"/><circle cx="26" cy="6" r="2" fill="currentColor"/></svg></span><strong>恒星日与太阳日</strong></a>
+  <div id="mini" hidden><button id="return" title="返回三维模型">恒星日与太阳日 <b id="miniTime"></b></button><button id="miniPlay" aria-label="播放"></button></div>
+  <div class="menuWrap">
+    <button id="menuButton" aria-label="页面导航" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+    <nav id="menu" hidden><a href="#lab">三维模型</a><a href="#moments">关键时刻</a><a href="#notes">科学与来源</a></nav>
+    <button id="langToggle" class="lang-toggle" type="button" aria-label="切换语言">EN</button>
+  </div>
+</header>
+<main>
+  <section id="lab" aria-label="地日模型播放器">
+    <div id="pureBar" hidden><button id="purePlay">播放</button><input type="range" min="0" max="10000" step="1" aria-label="纯净模式时间轴" id="pureSlider"><output id="pureClock"></output><button id="leavePure">退出纯净</button></div>
+    <div class="artwork">
+      <div class="spine" aria-hidden="true"><em>地球运动</em>　—　SIDEREAL / SOLAR</div>
+      <div class="sky">
+        <canvas id="scene" tabindex="0" aria-label="地日三维模型，方向键旋转，加减键缩放，空格播放"></canvas>
+        <canvas id="arrival" hidden aria-hidden="true"></canvas>
+        <div id="skyTools" hidden><button id="airToggle" aria-pressed="true">大气开</button><button id="lookHome" title="面南复位">面南</button></div>
+        <button id="offsetToggle" title="切换起点位移放大，虚线圆保留实际起点">位移 ×32</button>
+        <div id="fpsReadout" hidden></div>
+        <div class="data" id="data"><span>自转 <b id="spin"></b></span><span>公转 <b id="orbit"></b></span><span>相对太阳已转 <b id="elapsed"></b></span></div>
+        <div id="lens">
+        <div class="lens-head"><strong>北极特写</strong><span id="scale"></span><button id="lensZoom" aria-label="展开北极特写" title="展开北极特写" aria-expanded="false" aria-controls="detail">↗</button></div>
+        <canvas id="detail" aria-label="北极方向的夹角特写，倍率仅作用于此窗口"></canvas>
+        <small id="lensNote">内圈为真实方向，外圈放大红黄线夹角</small>
+        <div class="legend lens-key"><button data-ray="observer">观察点</button><button data-ray="sun">太阳方向</button><button data-ray="star">恒星方向</button></div>
+        <div class="angle-value"><span id="angleName">距正午还差</span> <b id="angle"></b></div>
+      </div>
+      <div class="legend" id="legend"><button data-ray="observer">观察点</button><button data-ray="sun">太阳方向</button><button data-ray="star">恒星方向</button></div>
+      <div class="camera group" id="camera"><button id="locate" hidden title="定位当前地球，保留倍率" aria-label="定位地球"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button><button id="minus" aria-label="缩小">−</button><button id="home" title="复位视角和缩放"></button><button id="plus" aria-label="放大">＋</button></div>
+    </div>
+      <button id="ground" aria-label="展开地表视角">
+        <canvas id="horizon" aria-label="赤道观察者从东到西的天空与子午线"></canvas>
+        <span class="ground-title">地表视角 <i>↗</i></span><span id="groundTime"></span>
+      </button>
+      <nav class="controls" aria-label="观察设置">
+        <div class="group"><button id="angled">立体</button><button id="top">北极俯视</button><button id="surface">地表</button></div>
+        <div class="layers"><button id="focus" title="镜头跟随地球，方向保持不变">跟随地球</button><button id="layerBtn" aria-expanded="false" aria-controls="layerBox">图层 <span>⌃</span></button>
+        <button id="full" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+        <div id="layerBox" hidden>
+          <strong>显示图层</strong><button id="fps">实时帧率</button>
+          <button id="ghost">起始位置</button><button id="guides">方向辅助线</button>
+          <button id="traces">运动轨迹</button><button id="labels">文字标注</button>
+          <button id="magnify">北极特写</button><button id="stretch">小角度放大</button>
+          <button id="displace">放大起点位移</button><button id="clocks">双钟对照</button>
+          <button id="atmosphere">地表大气</button><button id="clean">纯净观察</button>
+          <button id="strip">地表联动</button><button id="lock">锁定视角</button>
+        </div>
+      </nav>
+      <div class="hint" id="hint">拖动旋转　 /　 右键平移　 /　 滚轮缩放　 /　 点击天体聚焦</div>
+    </div>
+    <div class="player">
+      <div class="heading">
+        <div class="eyebrow">EARTH MOTION <i></i></div>
+        <h1><span lang="en">SIDEREAL / SOLAR</span>恒星日与太阳日</h1>
+      </div>
+      <div class="modes">
+        <nav id="modes" aria-label="演示模式"><button data-mode="single">单日演示</button><button data-mode="multi">多日累计</button><button data-mode="experiment">对照实验</button><button data-mode="free">自由探索</button></nav>
+        <div class="picks" id="factors" hidden><button data-factor="1">正常</button><button data-factor="0">只自转</button><button data-factor="-1">反向公转</button><button data-factor="2">公转 ×2</button><button data-factor="5">×5</button></div>
+        <div class="picks" id="spans" hidden><button data-n="1">1 日</button><button data-n="7">7 日</button><button data-n="30">30 日</button><button data-n="100">100 日</button><button data-n="183">183 日</button><button data-n="365">365 日</button></div>
+        <div class="picks" id="steps" hidden><button data-step="-86400">−1 天</button><button data-step="-3600">−1 时</button><button data-step="3600">+1 时</button><button data-step="86400">+1 天</button></div>
+      </div>
+      <div class="caption"><h2 id="question"></h2><p id="desc"></p>
+        <div id="clockPair">
+          <canvas id="dial" width="112" height="112" aria-label="双钟共用的二十四小时表盘"></canvas>
+          <div><span>恒星钟</span><b id="sidClock"></b></div>
+          <div><span id="solarName">太阳钟</span><b id="sunClock"></b></div>
+          <button id="clockHelp" aria-label="双钟如何计时" aria-expanded="false" aria-controls="basis">?</button>
+        </div>
+        <p id="basis" hidden>起始正午同时归零。紫针每自转一圈走 24 格，金针每经过一个太阳日走 24 格。数字累计各自的周期小时，走过 24 仍继续计数。实际经过的时间看播放器。</p>
+      </div>
+      <div class="transport">
+        <button id="play"></button>
+        <button id="compareOrbit">切到再次正午</button>
+      </div>
+      <div class="timeline">
+        <div class="readout"><div><span id="phase"></span><strong id="clock"></strong></div>
+          <div class="actions"><button id="prev" aria-label="后退一步">−</button><button id="next" aria-label="前进一步">＋</button><button id="speed" aria-label="切换播放速度">1×</button><button id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>从头播放</button></div>
+        </div>
+        <div class="track" id="track">
+          <div id="timeTools">
+            <button id="windowBtn" title="展开选定的时间范围"></button>
+            <span id="rangeLabel"></span>
+            <button id="markA" title="把当前时刻设为起点 A">A</button><button id="markB" title="把当前时刻设为终点 B">B</button>
+            <button id="repeat" title="循环播放选定区间" aria-pressed="false">↻ 循环</button>
+            <button id="clearRange" title="恢复默认区间" hidden>复原</button>
+          </div>
+          <div class="scrubber" id="scrubber">
+            <div class="wave" aria-hidden="true">
+              <svg width="100%" height="100%" preserveAspectRatio="none">
+                <defs>
+                  <path id="bars"/>
+                  <linearGradient id="played"><stop stop-color="#5bbf9e"/><stop id="mintEnd" offset=".7" stop-color="#a4ffe0"/><stop id="goldStart" offset=".7" stop-color="#ffe0a8"/><stop offset="1" stop-color="#ffbf58"/></linearGradient>
+                  <linearGradient id="future"><stop id="dim" offset=".7" stop-color="#98999e"/><stop id="ending" offset=".7" stop-color="#ffcc80"/></linearGradient>
+                </defs>
+                <use href="#bars" stroke="url(#future)" opacity=".55"/>
+                <use href="#bars" id="litBars" stroke="url(#played)"/>
+              </svg>
+              <i id="abBand"></i><i id="breakMark"></i><i class="needle"></i><i class="hoverLine"></i><span id="preview"></span>
+            </div>
+            <input type="range" min="0" max="10000" value="7000" step="1" id="time" aria-label="分段时间轴" aria-describedby="timeNote">
+          </div>
+          <div id="limits" hidden><span></span><span></span></div><div class="stops">
+            <button id="start"><span></span><time></time></button>
+            <button id="midnight"><span></span><time></time></button>
+            <button id="sidereal"><span></span><time></time></button>
+            <button id="solar"><span></span><time></time></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <details id="study" hidden>
+    <summary id="studyCaption"></summary>
+    <div id="annual" hidden>
+      <p>比较相同日数的总时长。横轴为日数，纵轴为累计时差。选取下方节点可同步到模型。</p>
+      <div class="annualPlot">
+        <svg viewBox="0 0 365 24" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0H365 M0 12H365 M0 24H365" stroke="#ffffff30" vector-effect="non-scaling-stroke"/>
+          <path id="annualLine" fill="none" stroke="#83dbbc" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <span>24 时</span><span>12 时</span><span>0 时</span><i id="annualCursor"></i>
+      </div>
+      <div class="yearTicks"><button data-day="0">0 日</button><button data-day="91">91 日</button><button data-day="183">183 日</button><button data-day="274">274 日</button><button data-day="365">365 日</button></div>
+      <output id="annualValue"></output>
+    </div>
+    <div id="testOrbit" hidden>
+      <p>保持自转不变。当观察点第一次重新对准恒星，哪种情况下已经过了第二次正午？</p>
+      <div id="answers" class="picks"><button data-answer="1">正常公转</button><button data-answer="0">只自转</button><button data-answer="-1">反向公转</button></div>
+      <p id="answer" role="status"></p>
+      <div id="comparison" hidden>
+        <p>同一时刻的太阳时角，东负西正。中线为正午，两端为午夜。</p>
+        <div class="compareLine" data-orbit="1">正常公转<span><i></i></span><b></b></div>
+        <div class="compareLine" data-orbit="0">只自转<span><i></i></span><b></b></div>
+        <div class="compareLine" data-orbit="-1">反向公转<span><i></i></span><b></b></div>
+        <button id="matchStar">回到自转 360° ↗</button>
+      </div>
+    </div>
+  </details>
+  <section id="moments" aria-labelledby="momentsTitle">
+    <div class="subhead">
+      <h2 id="momentsTitle">关键时刻 <small>TRACK LIST</small></h2>
+      <div class="difference"><span id="moreAngle">再转约 0.986°</span><strong id="moreTime">＋ 3 分 56 秒</strong></div>
+    </div>
+    <div class="tracks">
+      <button class="row" id="firstCard"><span class="num" aria-hidden="true">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="trackText"><strong>起始正午</strong><small>观察点同时对准太阳和恒星</small></span><time>00:00:00</time><span class="jump" aria-hidden="true">↗</span></button>
+      <button class="row" id="nightCard"><span class="num" aria-hidden="true">02</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="trackText"><strong>午夜</strong><small>观察点背向太阳</small></span><time id="nightTime">12:00:00</time><span class="jump" aria-hidden="true">↗</span></button>
+      <button class="row" id="starCard"><span class="num" aria-hidden="true">03</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="trackText"><strong>恒星日 · 转满一圈</strong><small>相对远方恒星，自转 360°</small></span><time>23:56:04</time><span class="jump" aria-hidden="true">↗</span></button>
+      <button class="row" id="sunCard"><span class="num" aria-hidden="true">04</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="trackText"><strong id="noonTitle">平均太阳日 · 再次正午</strong><small id="noonSpin">相对远方恒星，自转约 360.986°</small></span><time id="noonTime">24:00:00</time><span class="jump" aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+  <footer><span id="timeNote">时间轴的金色段单独展开最后 3 分 56 秒。</span>大小和距离为示意，角度读数均为模型计算值。</footer>
+  <details id="notes">
+    <summary>科学与来源</summary>
+    <div lang="zh-CN" data-lang="zh">
+      <p><b>时间差</b>地球自转一圈约需 23 时 56 分 04 秒。因地球同时公转，还要多转约 0.986°，再过约 3 分 56 秒才到下一次正午。</p>
+      <p><b>模型假设</b>匀速圆轨道，地轴垂直于轨道面，观察点在赤道。紫色虚线指向固定的参考恒星。</p>
+      <p><b>读图</b>蓝色虚线圆标出真实起点。位移和外圈夹角可放大，角度读数始终为原值。</p>
+    </div>
+    <div lang="en" data-lang="en" hidden>
+      <p><b>Time gap</b> One spin takes about 23 h 56 min 04 s. As Earth also orbits the Sun, it must spin about 0.986° farther to reach noon again, taking another 3 min 56 s.</p>
+      <p><b>Assumptions</b> Uniform circular orbit, upright axis and an equatorial observer. The violet rays point toward a fixed reference star.</p>
+      <p><b>Reading the diagram</b> The blue dashed circle marks the true start. Magnifying the displacement or outer angle leaves the readings unchanged.</p>
+    </div>
+    <div class="credits">
+      <a href="https://aa.usno.navy.mil/data/siderealtime" target="_blank" rel="noopener">USNO</a>
+      <span><a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG v4.1 · David Nash</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>
+      <a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noopener">NASA SVS · Ernie Wright</a>
+      <span><a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span>
+    </div>
+  </details>
+</main>
+</body>
+</html>
